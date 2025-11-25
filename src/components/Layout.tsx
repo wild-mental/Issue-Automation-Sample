@@ -31,7 +31,7 @@
  * - 기타 경로: Outlet만 렌더링 (레이아웃 없음)
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useWizardStore } from '../stores/useWizardStore';
 import { useProjectStore } from '../stores/useProjectStore';
@@ -68,14 +68,22 @@ export const Layout: React.FC = () => {
 
   const isWizardPage = location.pathname.startsWith('/wizard');
 
+  // 진행률 계산 (useMemo로 최적화 - steps 또는 isStepCompleted가 변경될 때만 재계산)
+  // React Hooks 규칙: 조건부 return 이전에 항상 호출되어야 함
+  const completedSteps = useMemo(
+    () => steps.filter((step) => isStepCompleted(step.id)).length,
+    [steps, isStepCompleted]
+  );
+
+  const progressPercentage = useMemo(
+    () => (completedSteps / steps.length) * 100,
+    [completedSteps, steps.length]
+  );
+
   // 마법사 페이지가 아닌 경우 레이아웃 없이 콘텐츠만 렌더링
   if (!isWizardPage) {
     return <Outlet />;
   }
-
-  // 진행률 계산
-  const completedSteps = steps.filter((step) => isStepCompleted(step.id)).length;
-  const progressPercentage = (completedSteps / steps.length) * 100;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -126,8 +134,8 @@ export const Layout: React.FC = () => {
                     isCurrent
                       ? 'bg-primary-50 text-primary-700'
                       : isCompleted
-                      ? 'text-gray-700 hover:bg-gray-50'
-                      : 'text-gray-400 hover:bg-gray-50'
+                        ? 'text-gray-700 hover:bg-gray-50'
+                        : 'text-gray-400 hover:bg-gray-50'
                   )}
                 >
                   <div className={cn(
@@ -135,8 +143,8 @@ export const Layout: React.FC = () => {
                     isCurrent
                       ? 'bg-primary-600 text-white'
                       : isCompleted
-                      ? 'bg-green-500 text-white'
-                      : 'bg-gray-200 text-gray-500'
+                        ? 'bg-green-500 text-white'
+                        : 'bg-gray-200 text-gray-500'
                   )}>
                     {isCompleted ? <Check className="w-4 h-4" /> : step.id}
                   </div>

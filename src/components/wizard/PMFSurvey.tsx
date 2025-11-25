@@ -38,7 +38,7 @@
  * - usePMFStore: PMF 설문 및 분석 데이터
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { usePMFStore } from '../../stores/usePMFStore';
 import { pmfQuestions } from '../../types/mockData';
 import { Button, Badge, Card, CardHeader, CardTitle, CardContent } from '../ui';
@@ -90,8 +90,11 @@ export const PMFSurvey: React.FC = () => {
     setShowReport(true);
   };
 
-  // 모든 질문에 답변했는지 확인
-  const isAllAnswered = answers.length === pmfQuestions.length;
+  // 모든 질문에 답변했는지 확인 (useMemo로 최적화)
+  const isAllAnswered = useMemo(
+    () => answers.length === pmfQuestions.length,
+    [answers.length]
+  );
 
   if (showReport && report) {
     return (
@@ -110,8 +113,8 @@ export const PMFSurvey: React.FC = () => {
           <Badge
             variant={
               report.level === 'excellent' ? 'success' :
-              report.level === 'high' ? 'info' :
-              report.level === 'medium' ? 'warning' : 'danger'
+                report.level === 'high' ? 'info' :
+                  report.level === 'medium' ? 'warning' : 'danger'
             }
             className="text-base px-4 py-1"
           >
@@ -148,7 +151,7 @@ export const PMFSurvey: React.FC = () => {
                       <Badge
                         variant={
                           risk.severity === 'high' ? 'danger' :
-                          risk.severity === 'medium' ? 'warning' : 'default'
+                            risk.severity === 'medium' ? 'warning' : 'default'
                         }
                         className="flex-shrink-0"
                       >
@@ -182,7 +185,7 @@ export const PMFSurvey: React.FC = () => {
                     <Badge
                       variant={
                         rec.priority === 'high' ? 'info' :
-                        rec.priority === 'medium' ? 'warning' : 'default'
+                          rec.priority === 'medium' ? 'warning' : 'default'
                       }
                       className="flex-shrink-0"
                     >
@@ -244,11 +247,10 @@ export const PMFSurvey: React.FC = () => {
                     <button
                       key={option.value}
                       onClick={() => handleAnswerChange(question.id, option.value)}
-                      className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all text-sm font-medium ${
-                        answer?.value === option.value
+                      className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all text-sm font-medium ${answer?.value === option.value
                           ? 'border-primary-600 bg-primary-50 text-primary-700'
                           : 'border-gray-200 hover:border-gray-300 text-gray-700'
-                      }`}
+                        }`}
                     >
                       {option.label}
                     </button>
