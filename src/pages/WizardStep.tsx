@@ -31,7 +31,7 @@
  * - useWizardStore: 마법사 진행 상태 및 단계별 데이터
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useWizardStore } from '../stores/useWizardStore';
 import { Button } from '../components/ui';
@@ -62,8 +62,30 @@ export const WizardStep: React.FC = () => {
   const navigate = useNavigate();
   const { currentStep, setCurrentStep, steps, isStepCompleted, goToNextStep, goToPreviousStep } = useWizardStore();
 
-  const stepNumber = parseInt(stepId || '1', 10);
-  const step = steps.find((s) => s.id === stepNumber);
+  // stepId로부터 숫자 추출 (useMemo로 최적화)
+  const stepNumber = useMemo(
+    () => parseInt(stepId || '1', 10),
+    [stepId]
+  );
+
+  // 현재 단계 정보 조회 (useMemo로 최적화 - steps나 stepNumber가 변경될 때만 재조회)
+  const step = useMemo(
+    () => steps.find((s) => s.id === stepNumber),
+    [steps, stepNumber]
+  );
+
+  // 단계 완료 여부 (useMemo로 최적화)
+  // React Hooks 규칙: 조건부 return 이전에 항상 호출되어야 함
+  const isCompleted = useMemo(
+    () => isStepCompleted(stepNumber),
+    [stepNumber, isStepCompleted]
+  );
+
+  // 다음 단계로 진행 가능 여부 (useMemo로 최적화)
+  const canProceed = useMemo(
+    () => stepNumber === steps.length || isCompleted || stepNumber === 4 || stepNumber === 5,
+    [stepNumber, steps.length, isCompleted]
+  );
 
   /**
    * URL 파라미터와 Store 상태 동기화
@@ -113,9 +135,6 @@ export const WizardStep: React.FC = () => {
       navigate(`/wizard/${stepNumber - 1}`);
     }
   };
-
-  const isCompleted = isStepCompleted(stepNumber);
-  const canProceed = stepNumber === steps.length || isCompleted || stepNumber === 4 || stepNumber === 5;
 
   return (
     <div className="max-w-3xl mx-auto">

@@ -35,7 +35,7 @@
  * - useFinancialStore: 재무 계산 및 데이터 관리
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useFinancialStore } from '../../stores/useFinancialStore';
 import { Input, Badge } from '../ui';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -88,7 +88,11 @@ export const FinancialSimulation: React.FC = () => {
   };
 
   // LTV/CAC 비율이 3 미만이면 경고 표시 (건강한 비즈니스는 3 이상)
-  const ltvCacWarning = metrics && metrics.ltvCacRatio < 3;
+  // useMemo로 최적화 - metrics가 변경될 때만 재계산
+  const ltvCacWarning = useMemo(
+    () => metrics && metrics.ltvCacRatio < 3,
+    [metrics]
+  );
 
   return (
     <div className="space-y-8">
@@ -209,15 +213,15 @@ export const FinancialSimulation: React.FC = () => {
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis 
-                dataKey="month" 
+              <XAxis
+                dataKey="month"
                 label={{ value: '월', position: 'insideBottom', offset: -5 }}
               />
-              <YAxis 
+              <YAxis
                 tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
                 label={{ value: '금액 (백만원)', angle: -90, position: 'insideLeft' }}
               />
-              <Tooltip 
+              <Tooltip
                 formatter={(value: number) => formatCurrency(value)}
                 labelFormatter={(label) => `${label}개월차`}
               />
